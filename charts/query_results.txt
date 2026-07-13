@@ -1,0 +1,86 @@
+======================================================================
+Q1. Top 10 products by total revenue and gross profit
+======================================================================
+               name    category   revenue  gross_profit
+ Electronics Item 5 Electronics 709409.54     273651.14
+ Electronics Item 2 Electronics 653785.92     239685.05
+ Electronics Item 4 Electronics 622410.25     207120.43
+Electronics Item 10 Electronics 552832.80     217726.20
+ Electronics Item 9 Electronics 363038.43     150528.93
+ Electronics Item 1 Electronics 308358.00     105627.60
+ Electronics Item 3 Electronics 238202.14      78995.44
+Electronics Item 12 Electronics 233597.52      61910.28
+     Sports Item 58      Sports 222350.52     110456.53
+       Home Item 14        Home 210648.48      60856.36
+
+======================================================================
+Q2. Monthly revenue with month-over-month growth (window function)
+======================================================================
+  month   revenue  mom_growth_pct
+2023-01 423443.90             NaN
+2023-02 379121.37           -10.5
+2023-03 418149.21            10.3
+2023-04 358991.22           -14.1
+2023-05 422297.81            17.6
+2023-06 391417.32            -7.3
+2023-07 398463.39             1.8
+2023-08 390371.31            -2.0
+2023-09 389862.50            -0.1
+2023-10 396086.14             1.6
+
+======================================================================
+Q3. Revenue by customer segment and channel (pivot-style)
+======================================================================
+       segment       web    mobile    store  partner     total
+      Consumer 2448245.0 1646552.0 856817.0 566147.0 5517761.0
+Small Business 1258775.0  818528.0 430270.0 277529.0 2785102.0
+    Enterprise  482631.0  303405.0 163989.0 125923.0 1075948.0
+
+======================================================================
+Q4. Top 5 customers per country by lifetime spend (RANK window + CTE)
+======================================================================
+  country          name  lifetime_spend  rnk
+Australia  Customer 794        11141.62    1
+Australia  Customer 738        10337.30    2
+Australia Customer 1982         9867.83    3
+Australia Customer 1837         9852.60    4
+Australia Customer 1623         9663.83    5
+   Canada  Customer 267        10345.43    1
+   Canada Customer 1345        10179.51    2
+   Canada  Customer 480        10118.86    3
+   Canada Customer 1133        10096.45    4
+   Canada  Customer 302         9993.70    5
+
+======================================================================
+Q5. Average order value (AOV) and orders-per-customer by segment
+======================================================================
+       segment  orders  customers  orders_per_customer    aov
+      Consumer   11791       1175                10.03 467.96
+    Enterprise    2306        230                10.03 466.59
+Small Business    5903        595                 9.92 471.81
+
+======================================================================
+Q6. New vs returning customers per month (first-order cohort logic)
+======================================================================
+  month  new_customers  active_customers
+2023-01            705               705
+2023-02            432               659
+2023-03            295               691
+2023-04            182               648
+2023-05            135               751
+2023-06             80               691
+2023-07             59               683
+2023-08             41               657
+2023-09             28               673
+2023-10             19               697
+
+======================================================================
+Q7. Category revenue contribution (% of total via subquery)
+======================================================================
+   category   revenue  pct_of_total
+Electronics 4259044.0          45.4
+     Sports 1634033.0          17.4
+       Home 1606449.0          17.1
+    Apparel 1043669.0          11.1
+     Office  835616.0           8.9
+

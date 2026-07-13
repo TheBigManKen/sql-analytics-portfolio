@@ -1,0 +1,46 @@
+# SQL Analytics Portfolio
+
+A set of business questions answered with analytical SQL on a small retail database I built
+from scratch. It covers joins, aggregation, window functions, CTEs, and cohort logic.
+
+Stack: SQL (SQLite), Python for the data build and query runner
+
+## The database
+`build_db.py` creates a retail database with four related tables:
+
+- `customers` (2,000 rows): id, name, country, signup date, segment
+- `products` (60 rows): id, name, category, unit price, unit cost
+- `orders` (20,000 rows): id, customer, order date, channel
+- `order_items` (50,000+ rows): order, product, quantity
+
+Everything is synthetic and reproducible with a fixed seed.
+
+## Run it
+```bash
+pip install -r requirements.txt
+python build_db.py        # builds data/retail.db
+python run_queries.py     # runs every query, prints results, saves a chart
+```
+
+## The queries
+All seven live in `queries/analytics_queries.sql`:
+
+1. Top 10 products by revenue and gross profit
+2. Monthly revenue with month over month growth, using a window function
+3. Revenue by customer segment and channel, pivoted with CASE
+4. Top 5 customers per country by lifetime spend, using RANK and CTEs
+5. Average order value and orders per customer by segment
+6. New vs returning customers per month, using first order cohort logic
+7. Category revenue contribution as a percent of total, using a subquery
+
+## A few things the data showed
+Electronics drives 45.4% of total revenue, more than the next two categories combined.
+
+Average order value sits around $467 to $472 across all three customer segments, so segments
+differ in volume more than in basket size.
+
+New customer acquisition is front loaded. The first month brings in 705 new customers, and it
+tapers off month over month after that.
+
+## Chart
+![](charts/category_revenue.png)

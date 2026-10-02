@@ -21,7 +21,11 @@ CREATE TABLE orders    (order_id INTEGER PRIMARY KEY, customer_id INTEGER, order
 -- Composite primary key: without it the generator could emit the same product
 -- twice in one order as two rows, which silently breaks any count of distinct
 -- products per order and any downstream dedupe assumption.
+-- unit_price / unit_cost are snapshotted at the time of sale. Without them,
+-- revenue has to be computed from products.unit_price, which is the CURRENT
+-- price: change a price and every historical order silently re-prices itself.
 CREATE TABLE order_items (order_id INTEGER, product_id INTEGER, quantity INTEGER,
+                        unit_price REAL, unit_cost REAL,
                         PRIMARY KEY (order_id, product_id),
                         FOREIGN KEY(order_id) REFERENCES orders(order_id),
                         FOREIGN KEY(product_id) REFERENCES products(product_id));
@@ -47,6 +51,7 @@ for c,(lo,hi) in cats.items():
         prod.append((pid, f"{c} Item {pid}", c, price, round(price*float(rng.uniform(.5,.75)),2)))
         pid += 1
 cur.executemany("INSERT INTO products VALUES (?,?,?,?,?)", prod)
+price_by_pid = {r[0]: (r[3], r[4]) for r in prod}
 n_prod = pid-1
 
 # Orders + items
@@ -59,10 +64,14 @@ for _ in range(20000):
     # Draw distinct products so one order never contains the same product twice.
     k = int(rng.integers(1, 5))
     for pid_sel in rng.choice(np.arange(1, n_prod + 1), size=k, replace=False):
-        items.append((oid, int(pid_sel), int(rng.integers(1, 4))))
+        base_price, base_cost = price_by_pid[int(pid_sel)]
+        # Prices drift over time, so the sale price is not today's list price.
+        drift = float(rng.normal(1.0, 0.04))
+        items.append((oid, int(pid_sel), int(rng.integers(1, 4)),
+                      round(base_price * drift, 2), round(base_cost * drift, 2)))
     oid += 1
 cur.executemany("INSERT INTO orders VALUES (?,?,?,?)", orders)
-cur.executemany("INSERT INTO order_items VALUES (?,?,?)", items)
+cur.executemany("INSERT INTO order_items VALUES (?,?,?,?,?)", items)
 con.commit()
 con.close()
 shutil.copy(TMP_DB, "data/retail.db")

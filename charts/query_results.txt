@@ -2,85 +2,85 @@
 Q1. Top 10 products by total revenue and gross profit
 ======================================================================
                name    category   revenue  gross_profit
- Electronics Item 5 Electronics 709409.54     273651.14
- Electronics Item 2 Electronics 653785.92     239685.05
- Electronics Item 4 Electronics 622410.25     207120.43
-Electronics Item 10 Electronics 552832.80     217726.20
- Electronics Item 9 Electronics 363038.43     150528.93
- Electronics Item 1 Electronics 308358.00     105627.60
- Electronics Item 3 Electronics 238202.14      78995.44
-Electronics Item 12 Electronics 233597.52      61910.28
-     Sports Item 58      Sports 222350.52     110456.53
-       Home Item 14        Home 210648.48      60856.36
+ Electronics Item 5 Electronics 652503.27     251699.75
+ Electronics Item 2 Electronics 650727.88     238563.97
+ Electronics Item 4 Electronics 599435.69     199475.03
+Electronics Item 10 Electronics 530983.77     209121.33
+ Electronics Item 9 Electronics 356821.43     147951.15
+ Electronics Item 1 Electronics 296970.98     101727.34
+Electronics Item 12 Electronics 238549.66      63222.69
+ Electronics Item 3 Electronics 234935.13      77912.17
+     Sports Item 53      Sports 202120.34      58822.28
+       Home Item 14        Home 200530.43      57933.34
 
 ======================================================================
 Q2. Monthly revenue with month-over-month growth (window function)
 ======================================================================
   month   revenue  mom_growth_pct
-2023-01 423443.90             NaN
-2023-02 379121.37           -10.5
-2023-03 418149.21            10.3
-2023-04 358991.22           -14.1
-2023-05 422297.81            17.6
-2023-06 391417.32            -7.3
-2023-07 398463.39             1.8
-2023-08 390371.31            -2.0
-2023-09 389862.50            -0.1
-2023-10 396086.14             1.6
+2023-01 401524.11             NaN
+2023-02 361539.73           -10.0
+2023-03 405978.28            12.3
+2023-04 375588.29            -7.5
+2023-05 390832.87             4.1
+2023-06 376804.90            -3.6
+2023-07 388757.01             3.2
+2023-08 388090.51            -0.2
+2023-09 365257.91            -5.9
+2023-10 378084.63             3.5
 
 ======================================================================
 Q3. Revenue by customer segment and channel (pivot-style)
 ======================================================================
        segment       web    mobile    store  partner     total
-      Consumer 2448245.0 1646552.0 856817.0 566147.0 5517761.0
-Small Business 1258775.0  818528.0 430270.0 277529.0 2785102.0
-    Enterprise  482631.0  303405.0 163989.0 125923.0 1075948.0
+      Consumer 2418863.0 1630224.0 817605.0 540114.0 5406806.0
+Small Business 1221471.0  872472.0 423072.0 256076.0 2773092.0
+    Enterprise  467680.0  314387.0 167474.0 115454.0 1064996.0
 
 ======================================================================
 Q4. Top 5 customers per country by lifetime spend (RANK window + CTE)
 ======================================================================
   country          name  lifetime_spend  rnk
-Australia  Customer 794        11141.62    1
-Australia  Customer 738        10337.30    2
-Australia Customer 1982         9867.83    3
-Australia Customer 1837         9852.60    4
-Australia Customer 1623         9663.83    5
-   Canada  Customer 267        10345.43    1
-   Canada Customer 1345        10179.51    2
-   Canada  Customer 480        10118.86    3
-   Canada Customer 1133        10096.45    4
-   Canada  Customer 302         9993.70    5
+Australia Customer 1195        10985.53    1
+Australia Customer 1756        10750.47    2
+Australia Customer 1220        10439.34    3
+Australia  Customer 696         9688.13    4
+Australia Customer 1039         9169.61    5
+   Canada Customer 1492        11883.66    1
+   Canada  Customer 236        11683.11    2
+   Canada Customer 1815        10403.18    3
+   Canada  Customer 775        10350.70    4
+   Canada Customer 1481         9992.95    5
 
 ======================================================================
 Q5. Average order value (AOV) and orders-per-customer by segment
 ======================================================================
        segment  orders  customers  orders_per_customer    aov
-      Consumer   11791       1175                10.03 467.96
-    Enterprise    2306        230                10.03 466.59
-Small Business    5903        595                 9.92 471.81
+      Consumer   11694       1175                 9.95 462.36
+    Enterprise    2298        229                10.03 463.44
+Small Business    6008        595                10.10 461.57
 
 ======================================================================
 Q6. New vs returning customers per month (first-order cohort logic)
 ======================================================================
   month  new_customers  active_customers
-2023-01            705               705
-2023-02            432               659
-2023-03            295               691
-2023-04            182               648
-2023-05            135               751
-2023-06             80               691
-2023-07             59               683
-2023-08             41               657
-2023-09             28               673
-2023-10             19               697
+2023-01            706               706
+2023-02            435               656
+2023-03            313               700
+2023-04            172               665
+2023-05            132               726
+2023-06             81               667
+2023-07             48               671
+2023-08             36               707
+2023-09             28               664
+2023-10             22               673
 
 ======================================================================
 Q7. Category revenue contribution (% of total via subquery)
 ======================================================================
    category   revenue  pct_of_total
-Electronics 4259044.0          45.4
-     Sports 1634033.0          17.4
-       Home 1606449.0          17.1
-    Apparel 1043669.0          11.1
-     Office  835616.0           8.9
+Electronics 4131561.0          44.7
+       Home 1623906.0          17.6
+     Sports 1596833.0          17.3
+    Apparel 1039435.0          11.2
+     Office  853158.0           9.2
 

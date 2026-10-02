@@ -18,7 +18,11 @@ CREATE TABLE customers (customer_id INTEGER PRIMARY KEY, name TEXT, country TEXT
 CREATE TABLE products  (product_id INTEGER PRIMARY KEY, name TEXT, category TEXT, unit_price REAL, unit_cost REAL);
 CREATE TABLE orders    (order_id INTEGER PRIMARY KEY, customer_id INTEGER, order_date TEXT, channel TEXT,
                         FOREIGN KEY(customer_id) REFERENCES customers(customer_id));
+-- Composite primary key: without it the generator could emit the same product
+-- twice in one order as two rows, which silently breaks any count of distinct
+-- products per order and any downstream dedupe assumption.
 CREATE TABLE order_items (order_id INTEGER, product_id INTEGER, quantity INTEGER,
+                        PRIMARY KEY (order_id, product_id),
                         FOREIGN KEY(order_id) REFERENCES orders(order_id),
                         FOREIGN KEY(product_id) REFERENCES products(product_id));
 """)
@@ -52,8 +56,10 @@ for _ in range(20000):
     cid = int(rng.integers(1, n_cust+1))
     od = (pd.Timestamp("2023-01-01") + pd.Timedelta(days=int(rng.integers(0, 730)))).date().isoformat()
     orders.append((oid, cid, od, rng.choice(channels, p=[.45,.3,.15,.1])))
-    for _ in range(int(rng.integers(1,5))):
-        items.append((oid, int(rng.integers(1, n_prod+1)), int(rng.integers(1,4))))
+    # Draw distinct products so one order never contains the same product twice.
+    k = int(rng.integers(1, 5))
+    for pid_sel in rng.choice(np.arange(1, n_prod + 1), size=k, replace=False):
+        items.append((oid, int(pid_sel), int(rng.integers(1, 4))))
     oid += 1
 cur.executemany("INSERT INTO orders VALUES (?,?,?,?)", orders)
 cur.executemany("INSERT INTO order_items VALUES (?,?,?)", items)

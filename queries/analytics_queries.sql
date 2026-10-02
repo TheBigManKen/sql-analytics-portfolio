@@ -36,10 +36,10 @@ ORDER BY month;
 
 -- Q3. Revenue by customer segment and channel (pivot-style)
 SELECT c.segment,
-       ROUND(SUM(CASE WHEN o.channel='Web'    THEN oi.quantity*oi.unit_price END),0) AS web,
-       ROUND(SUM(CASE WHEN o.channel='Mobile' THEN oi.quantity*oi.unit_price END),0) AS mobile,
-       ROUND(SUM(CASE WHEN o.channel='Store'  THEN oi.quantity*oi.unit_price END),0) AS store,
-       ROUND(SUM(CASE WHEN o.channel='Partner'THEN oi.quantity*oi.unit_price END),0) AS partner,
+       ROUND(COALESCE(SUM(CASE WHEN o.channel='Web'    THEN oi.quantity*oi.unit_price END), 0),0) AS web,
+       ROUND(COALESCE(SUM(CASE WHEN o.channel='Mobile' THEN oi.quantity*oi.unit_price END), 0),0) AS mobile,
+       ROUND(COALESCE(SUM(CASE WHEN o.channel='Store'  THEN oi.quantity*oi.unit_price END), 0),0) AS store,
+       ROUND(COALESCE(SUM(CASE WHEN o.channel='Partner'THEN oi.quantity*oi.unit_price END), 0),0) AS partner,
        ROUND(SUM(oi.quantity*oi.unit_price),0) AS total
 FROM customers c
 JOIN orders o      ON o.customer_id = c.customer_id
@@ -85,7 +85,11 @@ WITH first_order AS (
 SELECT strftime('%Y-%m', o.order_date) AS month,
        COUNT(DISTINCT CASE WHEN strftime('%Y-%m', o.order_date) = strftime('%Y-%m', f.first_date)
                            THEN o.customer_id END)               AS new_customers,
-       COUNT(DISTINCT o.customer_id)                             AS active_customers
+       COUNT(DISTINCT CASE WHEN strftime('%Y-%m', o.order_date) > strftime('%Y-%m', f.first_date)
+                           THEN o.customer_id END)               AS returning_customers,
+       COUNT(DISTINCT o.customer_id)                             AS active_customers,
+       ROUND(100.0 * COUNT(DISTINCT CASE WHEN strftime('%Y-%m', o.order_date) > strftime('%Y-%m', f.first_date)
+                           THEN o.customer_id END) / COUNT(DISTINCT o.customer_id), 1) AS pct_returning
 FROM orders o
 JOIN first_order f ON f.customer_id = o.customer_id
 GROUP BY month ORDER BY month;

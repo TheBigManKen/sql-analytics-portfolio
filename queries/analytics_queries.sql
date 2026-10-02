@@ -12,7 +12,9 @@ SELECT p.name, p.category,
        ROUND(SUM(oi.quantity * (oi.unit_price - oi.unit_cost)), 2)       AS gross_profit
 FROM order_items oi
 JOIN products p ON p.product_id = oi.product_id
-GROUP BY p.product_id
+-- Group by every selected non-aggregate column. SQLite tolerates bare columns
+-- here; Postgres and MySQL under ONLY_FULL_GROUP_BY reject them.
+GROUP BY p.product_id, p.name, p.category
 ORDER BY revenue DESC
 LIMIT 10;
 
@@ -54,7 +56,7 @@ WITH cust_spend AS (
   JOIN orders o       ON o.customer_id = c.customer_id
   JOIN order_items oi ON oi.order_id = o.order_id
   JOIN products p     ON p.product_id = oi.product_id
-  GROUP BY c.customer_id
+  GROUP BY c.customer_id, c.name, c.country
 ), ranked AS (
   SELECT *, RANK() OVER (PARTITION BY country ORDER BY lifetime_spend DESC) AS rnk
   FROM cust_spend

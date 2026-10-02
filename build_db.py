@@ -72,6 +72,15 @@ for _ in range(20000):
     oid += 1
 cur.executemany("INSERT INTO orders VALUES (?,?,?,?)", orders)
 cur.executemany("INSERT INTO order_items VALUES (?,?,?,?,?)", items)
+# Indexes on the join keys. 50k line items joined three ways is small, but the
+# point of a SQL portfolio is to show the plan changing, not just the result.
+cur.executescript("""
+CREATE INDEX idx_orders_customer   ON orders(customer_id);
+CREATE INDEX idx_orders_date       ON orders(order_date);
+CREATE INDEX idx_items_product     ON order_items(product_id);
+CREATE INDEX idx_products_category ON products(category);
+""")
+cur.execute("ANALYZE")
 con.commit()
 con.close()
 shutil.copy(TMP_DB, "data/retail.db")

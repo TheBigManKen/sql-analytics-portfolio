@@ -1,0 +1,85 @@
+======================================================================
+Q1. Top 10 products by total revenue and gross profit
+======================================================================
+ran in 15.1 ms
+  SCAN p USING INDEX idx_products_category
+  SEARCH oi USING INDEX idx_items_product (product_id=?)
+  USE TEMP B-TREE FOR ORDER BY
+
+======================================================================
+Q2. Monthly revenue with month-over-month growth (window function)
+======================================================================
+ran in 43.4 ms
+  CO-ROUTINE SUBQUERY 3
+  CO-ROUTINE monthly
+  SCAN p USING COVERING INDEX idx_products_category
+  SEARCH oi USING INDEX idx_items_product (product_id=?)
+  SEARCH o USING INTEGER PRIMARY KEY (rowid=?)
+  USE TEMP B-TREE FOR GROUP BY
+  SCAN monthly
+  USE TEMP B-TREE FOR ORDER BY
+  SCAN SUBQUERY 3
+
+======================================================================
+Q3. Revenue by customer segment and channel (pivot-style)
+======================================================================
+ran in 31.0 ms
+  SCAN o
+  SEARCH c USING INTEGER PRIMARY KEY (rowid=?)
+  SEARCH oi USING INDEX sqlite_autoindex_order_items_1 (order_id=?)
+  SEARCH p USING INTEGER PRIMARY KEY (rowid=?)
+  USE TEMP B-TREE FOR GROUP BY
+  USE TEMP B-TREE FOR ORDER BY
+
+======================================================================
+Q4. Top 5 customers per country by lifetime spend (RANK window + CTE)
+======================================================================
+ran in 24.6 ms
+  CO-ROUTINE ranked
+  CO-ROUTINE SUBQUERY 4
+  CO-ROUTINE cust_spend
+  SCAN c
+  SEARCH o USING COVERING INDEX idx_orders_customer (customer_id=?)
+  SEARCH oi USING INDEX sqlite_autoindex_order_items_1 (order_id=?)
+  SEARCH p USING INTEGER PRIMARY KEY (rowid=?)
+  SCAN cust_spend
+  USE TEMP B-TREE FOR ORDER BY
+  SCAN SUBQUERY 4
+  SCAN ranked
+  USE TEMP B-TREE FOR ORDER BY
+
+======================================================================
+Q5. Average order value (AOV) and orders-per-customer by segment
+======================================================================
+ran in 39.8 ms
+  SCAN c
+  SEARCH o USING COVERING INDEX idx_orders_customer (customer_id=?)
+  SEARCH oi USING INDEX sqlite_autoindex_order_items_1 (order_id=?)
+  SEARCH p USING INTEGER PRIMARY KEY (rowid=?)
+  USE TEMP B-TREE FOR GROUP BY
+  USE TEMP B-TREE FOR count(DISTINCT)
+  USE TEMP B-TREE FOR count(DISTINCT)
+
+======================================================================
+Q6. New vs returning customers per month (first-order cohort logic)
+======================================================================
+ran in 31.2 ms
+  MATERIALIZE first_order
+  SCAN orders USING INDEX idx_orders_customer
+  SCAN f
+  SEARCH o USING INDEX idx_orders_customer (customer_id=?)
+  USE TEMP B-TREE FOR GROUP BY
+  USE TEMP B-TREE FOR count(DISTINCT)
+  USE TEMP B-TREE FOR count(DISTINCT)
+  USE TEMP B-TREE FOR count(DISTINCT)
+
+======================================================================
+Q7. Category revenue contribution (% of total via subquery)
+======================================================================
+ran in 13.1 ms
+  SCAN p USING COVERING INDEX idx_products_category
+  SEARCH oi USING INDEX idx_items_product (product_id=?)
+  SCALAR SUBQUERY 1
+  SCAN oi2
+  USE TEMP B-TREE FOR ORDER BY
+
